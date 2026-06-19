@@ -1,9 +1,9 @@
-#include <iostream>
+Ôªø#include <iostream>
 #include <vector>
 #include <queue>
-#include <fstream>      // –ﬁ’˝ fstream
+#include <fstream>
 #include <algorithm>
-#include <iomanip>       // –ﬁ’˝ iomanip
+#include <iomanip>
 
 using namespace std;
 
@@ -30,7 +30,9 @@ queue<int> waitingQueue;
 int giftLimit = 0;
 int applyCounter = 0;
 
-// ≤È’“»À‘±
+// ==================== ‰∏öÂä°Â±Ç ====================
+
+// Êü•Êâæ‰∫∫Âëò
 int findPerson(string id)
 {
     for (int i = 0; i < persons.size(); i++)
@@ -39,77 +41,36 @@ int findPerson(string id)
             return i;
     }
     return -1;
-}   // <-- ‘≠¿¥’‚¿Ô»±…Ÿ¡À '}'£¨œ÷“—≤π…œ
-
-// µº»Î…Í«Î√˚µ•
-void importApplicants()
-{
-    cout << "«Î ‰»Î…Í«Î√˚µ•" << endl;
-    cout << "∏Ò Ω£∫±‡∫≈ –’√˚" << endl;
-    cout << " ‰»ÎENDΩ· ¯" << endl;
-
-    string id, name;
-    while (true)
-    {
-        cin >> id;
-        if (id == "END")
-            break;
-        cin >> name;
-
-        Person p;
-        p.id = id;
-        p.name = name;
-        applyCounter++;
-        p.applyOrder = applyCounter;
-        persons.push_back(p);
-    }
-    cout << "µº»Î≥…π¶" << endl;
 }
 
-// …Û∫À√˚µ•
-void approveList()
+// Ê∑ªÂä†Âçï‰∏™Áî≥ËØ∑‰∫∫
+bool addApplicant(string id, string name)
 {
-    cout << "ø™ º…Û∫À" << endl;
-    string id;
-    while (true)
-    {
-        cout << " ‰»Î±‡∫≈(0ÕÀ≥ˆ)£∫";
-        cin >> id;
-        if (id == "0")
-            break;
-
-        int pos = findPerson(id);
-        if (pos == -1)
-        {
-            cout << "Œ¥’“µΩ" << endl;
-            continue;
-        }
-
-        int choice;
-        cout << "1Õ®π˝ 2≤ªÕ®π˝£∫";
-        cin >> choice;
-        if (choice == 1)
-        {
-            persons[pos].approved = true;
-            cout << "…Û∫ÀÕ®π˝" << endl;
-        }
-        else
-        {
-            persons[pos].approved = false;
-            cout << "…Û∫ÀŒ¥Õ®π˝" << endl;
-        }
-    }
+    Person p;
+    p.id = id;
+    p.name = name;
+    applyCounter++;
+    p.applyOrder = applyCounter;
+    persons.push_back(p);
+    return true;
 }
 
-// …Ë÷√¿Ò∆∑ ˝¡ø
-void setGiftLimit()
+// ÂÆ°Ê†∏‰∫∫ÂëòÔºöËøîÂõû -1 Êú™ÊâæÂà∞, 0 ÊàêÂäü
+int approvePerson(string id, bool approved)
 {
-    cout << "«Î ‰»Î¿Ò∆∑ ˝¡ø£∫";
-    cin >> giftLimit;
-    cout << "…Ë÷√≥…π¶" << endl;
+    int pos = findPerson(id);
+    if (pos == -1) return -1;
+    persons[pos].approved = approved;
+    return 0;
 }
 
-// …˙≥…◊ ∏Ò√˚µ•
+// ËÆæÁΩÆÁ§ºÂìÅÊï∞Èáè
+void setGiftLimitFunc(int limit)
+{
+    giftLimit = limit;
+}
+
+// ÁîüÊàêËµÑÊ†ºÂêçÂçï
 void generateQualifiedList()
 {
     vector<int> approvedList;
@@ -143,225 +104,103 @@ void generateQualifiedList()
             waitingQueue.push(idx);
         }
     }
-
-    cout << "◊Ó÷’◊ ∏Ò√˚µ•…˙≥…≥…π¶" << endl;
 }
 
-// ≤Èø¥◊ ∏Ò√˚µ•
-void showQualifiedList()
+// Á∫ø‰∏ãÈ¢ÜÂèñÔºöËøîÂõû -1 Êú™ÊâæÂà∞, -2 Êó†ËµÑÊ†º, -3 Â∑≤È¢ÜÂèñ, 0 ÊàêÂäü, 1 ÊàêÂäü‰∏îÈÇÆÂØÑÂ∑≤ÂèñÊ∂à
+int receiveGift(string id)
 {
-    cout << endl;
-    cout << "=====◊ ∏Ò√˚µ•=====" << endl;
-    for (auto& p : persons)
-    {
-        if (p.qualified)
-            cout << p.id << " " << p.name << endl;
-    }
-}
-
-// œﬂœ¬¡Ï»°
-void receiveGift()
-{
-    string id;
-    cout << " ‰»Î¡Ï»°»À±‡∫≈£∫";
-    cin >> id;
-
     int pos = findPerson(id);
-    if (pos == -1)
-    {
-        cout << "Œ¥’“µΩ" << endl;
-        return;
-    }
-    if (!persons[pos].qualified)
-    {
-        cout << "√ª”–¡Ï»°◊ ∏Ò" << endl;
-        return;
-    }
-    if (persons[pos].received)
-    {
-        cout << "“—æ≠¡Ï»°π˝" << endl;
-        return;
-    }
+    if (pos == -1) return -1;
+    if (!persons[pos].qualified) return -2;
+    if (persons[pos].received) return -3;
 
     persons[pos].received = true;
     if (persons[pos].mailApplied)
     {
         persons[pos].mailApplied = false;
         persons[pos].mailPaid = false;
-        cout << "” ºƒ…Í«Î“—◊‘∂Ø»°œ˚" << endl;
+        return 1;
     }
-    cout << "¡Ï»°≥…π¶" << endl;
+    return 0;
 }
 
-// …Í«Î” ºƒ
-void applyMail()
+// Áî≥ËØ∑ÈÇÆÂØÑÔºöËøîÂõû -1 Êú™ÊâæÂà∞, -2 ÂÆ°Ê†∏Êú™ÈÄöËøá, -3 Â∑≤Á∫ø‰∏ãÈ¢ÜÂèñ, -4 Â∑≤Áî≥ËØ∑, 0 ÊàêÂäü
+int applyMail(string id)
 {
-    string id;
-    cout << " ‰»Î±‡∫≈£∫";
-    cin >> id;
-
     int pos = findPerson(id);
-    if (pos == -1)
-    {
-        cout << "Œ¥’“µΩ" << endl;
-        return;
-    }
-    if (!persons[pos].approved)
-    {
-        cout << "…Û∫ÀŒ¥Õ®π˝" << endl;
-        return;
-    }
-    if (persons[pos].received)
-    {
-        cout << "“—æ≠œﬂœ¬¡Ï»°" << endl;
-        return;
-    }
-    if (persons[pos].mailApplied)
-    {
-        cout << "“—æ≠…Í«Îπ˝” ºƒ" << endl;
-        return;
-    }
+    if (pos == -1) return -1;
+    if (!persons[pos].approved) return -2;
+    if (persons[pos].received) return -3;
+    if (persons[pos].mailApplied) return -4;
 
     persons[pos].mailApplied = true;
-    cout << "…Í«Î≥…π¶" << endl;
+    return 0;
 }
 
-// Ω…ƒ…” ∑—
-void payMailFee()
+// Áº¥Á∫≥ÈÇÆË¥πÔºöËøîÂõû -1 Êú™ÊâæÂà∞, -2 Êú™Áî≥ËØ∑ÈÇÆÂØÑ, 0 ÊàêÂäü
+int payMailFee(string id)
 {
-    string id;
-    cout << " ‰»Î±‡∫≈£∫";
-    cin >> id;
-
     int pos = findPerson(id);
-    if (pos == -1)
-    {
-        cout << "Œ¥’“µΩ" << endl;
-        return;
-    }
-    if (!persons[pos].mailApplied)
-    {
-        cout << "Œ¥…Í«Î” ºƒ" << endl;
-        return;
-    }
+    if (pos == -1) return -1;
+    if (!persons[pos].mailApplied) return -2;
 
     persons[pos].mailPaid = true;
-    cout << "Ω…∑—≥…π¶" << endl;
+    return 0;
 }
 
-// ∫Ú≤πµ›≤π
-void promoteWaiting()
+// ÂÄôË°•ÈÄíË°•ÔºöËøîÂõû -1 Ê≤°ÊúâÂÄôË°•, ÂÖ∂‰ªñÂÄºË°®Á§∫Ë¢´ÈÄíË°•‰∫∫ÂëòÁöÑÁ¥¢Âºï
+int promoteWaiting()
 {
-    if (waitingQueue.empty())
-    {
-        cout << "√ª”–∫Ú≤π»À‘±" << endl;
-        return;
-    }
+    if (waitingQueue.empty()) return -1;
 
     int idx = waitingQueue.front();
     waitingQueue.pop();
     persons[idx].waiting = false;
     persons[idx].qualified = true;
-
-    cout << "µ›≤π≥…π¶£∫" << persons[idx].name << endl;
+    return idx;
 }
 
-// ≤Èø¥∏˜÷÷√˚µ•
-void showAllLists()
+// Êü•ËØ¢‰∏™‰∫∫Áä∂ÊÄÅÔºöËøîÂõû‰ø°ÊÅØÂ≠óÁ¨¶‰∏≤ÔºåÁ©∫‰∏≤Ë°®Á§∫Êú™ÊâæÂà∞
+string getPersonInfo(string id)
 {
-    cout << endl;
-    cout << "======…Û∫ÀÕ®π˝√˚µ•======" << endl;
-    for (auto& p : persons)
-        if (p.approved) cout << p.id << " " << p.name << endl;
-
-    cout << endl << "======◊ ∏Ò√˚µ•======" << endl;
-    for (auto& p : persons)
-        if (p.qualified) cout << p.id << " " << p.name << endl;
-
-    cout << endl << "======∫Ú≤π√˚µ•======" << endl;
-    for (auto& p : persons)
-        if (p.waiting) cout << p.id << " " << p.name << endl;
-
-    cout << endl << "======œﬂœ¬¡Ï»°√˚µ•======" << endl;
-    for (auto& p : persons)
-        if (p.received) cout << p.id << " " << p.name << endl;
-
-    cout << endl << "======” ºƒ…Í«Î√˚µ•======" << endl;
-    for (auto& p : persons)
-        if (p.mailApplied) cout << p.id << " " << p.name << endl;
-
-    cout << endl << "======“—Ω…∑—√˚µ•======" << endl;
-    for (auto& p : persons)
-        if (p.mailPaid) cout << p.id << " " << p.name << endl;
-}
-
-// ≤È—Ø∏ˆ»À◊¥Ã¨
-void queryPerson()
-{
-    string id;
-    cout << " ‰»Î±‡∫≈£∫";
-    cin >> id;
-
     int pos = findPerson(id);
-    if (pos == -1)
-    {
-        cout << "Œ¥’“µΩ" << endl;
-        return;
-    }
+    if (pos == -1) return "";
 
     Person& p = persons[pos];
-    cout << "±‡∫≈£∫" << p.id << endl;
-    cout << "–’√˚£∫" << p.name << endl;
-    cout << "…Û∫À£∫" << (p.approved ? "Õ®π˝" : "Œ¥Õ®π˝") << endl;
-    cout << "◊ ∏Ò£∫" << (p.qualified ? "”–" : "Œﬁ") << endl;
-    cout << "¡Ï»°£∫" << (p.received ? "“—¡Ï»°" : "Œ¥¡Ï»°") << endl;
-    cout << "” ºƒ£∫" << (p.mailApplied ? "“—…Í«Î" : "Œ¥…Í«Î") << endl;
-    cout << "Ω…∑—£∫" << (p.mailPaid ? "“—Ω…∑—" : "Œ¥Ω…∑—") << endl;
+    string info;
+    info += "ÁºñÂè∑Ôºö" + p.id + "\n";
+    info += "ÂßìÂêçÔºö" + p.name + "\n";
+    info += "ÂÆ°Ê†∏Ôºö" + string(p.approved ? "ÈÄöËøá" : "Êú™ÈÄöËøá") + "\n";
+    info += "ËµÑÊ†ºÔºö" + string(p.qualified ? "Êúâ" : "Êó†") + "\n";
+    info += "È¢ÜÂèñÔºö" + string(p.received ? "Â∑≤È¢ÜÂèñ" : "Êú™È¢ÜÂèñ") + "\n";
+    info += "ÈÇÆÂØÑÔºö" + string(p.mailApplied ? "Â∑≤Áî≥ËØ∑" : "Êú™Áî≥ËØ∑") + "\n";
+    info += "Áº¥Ë¥πÔºö" + string(p.mailPaid ? "Â∑≤Áº¥Ë¥π" : "Êú™Áº¥Ë¥π") + "\n";
+    return info;
 }
 
-// –ﬁ∏ƒ»À‘±◊¥Ã¨
-void modifyStatus()
+// ‰øÆÊîπ‰∫∫ÂëòÁä∂ÊÄÅÔºöËøîÂõû -1 Êú™ÊâæÂà∞, 0 ÊàêÂäü
+int modifyPersonStatus(string id, int field, bool value)
 {
-    string id;
-    cout << " ‰»Î±‡∫≈£∫";
-    cin >> id;
-
     int pos = findPerson(id);
-    if (pos == -1)
+    if (pos == -1) return -1;
+
+    switch (field)
     {
-        cout << "Œ¥’“µΩ" << endl;
-        return;
+    case 1: persons[pos].approved = value; break;
+    case 2: persons[pos].qualified = value; break;
+    case 3: persons[pos].received = value; break;
+    case 4: persons[pos].mailApplied = value; break;
+    case 5: persons[pos].mailPaid = value; break;
     }
-
-    cout << "1 –ﬁ∏ƒ…Û∫À" << endl;
-    cout << "2 –ﬁ∏ƒ◊ ∏Ò" << endl;
-    cout << "3 –ﬁ∏ƒ¡Ï»°" << endl;
-    cout << "4 –ﬁ∏ƒ” ºƒ" << endl;
-    cout << "5 –ﬁ∏ƒΩ…∑—" << endl;
-
-    int choice;
-    cin >> choice;
-
-    int value;
-    cout << " ‰»Î0ªÚ1£∫";
-    cin >> value;
-    bool flag = (value == 1);
-
-    switch (choice)
-    {
-    case 1: persons[pos].approved = flag; break;
-    case 2: persons[pos].qualified = flag; break;
-    case 3: persons[pos].received = flag; break;
-    case 4: persons[pos].mailApplied = flag; break;
-    case 5: persons[pos].mailPaid = flag; break;
-    }
-    cout << "–ﬁ∏ƒ≥…π¶" << endl;
+    return 0;
 }
 
-// ±£¥ÊµΩŒƒº˛
-void saveToFile()
+// ‰øùÂ≠òÂà∞Êñá‰ª∂
+bool saveToFile()
 {
     ofstream out("persons.txt");
+    if (!out.is_open()) return false;
+
     for (auto& p : persons)
     {
         out << p.id << " " << p.name << " "
@@ -372,18 +211,15 @@ void saveToFile()
     }
     out << giftLimit << "\n";
     out << applyCounter << "\n";
-    cout << "±£¥Ê≥…π¶" << endl;
+    out.close();
+    return true;
 }
 
-// ¥”Œƒº˛º”‘ÿ
-void loadFromFile()
+// ‰ªéÊñá‰ª∂Âä†ËΩΩ
+bool loadFromFile()
 {
     ifstream in("persons.txt");
-    if (!in.is_open())
-    {
-        cout << "√ª”–¿˙ ∑ ˝æ›Œƒº˛" << endl;
-        return;
-    }
+    if (!in.is_open()) return false;
 
     persons.clear();
     Person p;
@@ -395,76 +231,309 @@ void loadFromFile()
         persons.push_back(p);
     }
 
-    in.clear();                      // «Â≥˝∂¡»° ß∞‹◊¥Ã¨
-    in >> giftLimit >> applyCounter; // ∂¡»°◊Ó∫Û¡Ω––
-    cout << "º”‘ÿ≥…π¶" << endl;
+    in.clear();
+    in >> giftLimit >> applyCounter;
+    in.close();
+    return true;
 }
 
-// ∞¥…Í«ÎÀ≥–Ú≈≈–Ú
+// ÊåâÁî≥ËØ∑È°∫Â∫èÊéíÂ∫è
 void sortByApplyOrder()
 {
     sort(persons.begin(), persons.end(),
         [](Person& a, Person& b) { return a.applyOrder < b.applyOrder; });
-    cout << "≈≈–ÚÕÍ≥…£®∞¥…Í«ÎÀ≥–Ú£©" << endl;
 }
 
-// ÷˜≤Àµ•
-void menu()
+// ==================== ÁïåÈù¢Â±Ç ====================
+
+// ÂØºÂÖ•Áî≥ËØ∑ÂêçÂçï
+void menuImportApplicants()
 {
-    cout << "\n========== ¿Ò∆∑π‹¿ÌœµÕ≥ ==========\n";
-    cout << "1. µº»Î…Í«Î√˚µ•\n";
-    cout << "2. …Û∫À√˚µ•\n";
-    cout << "3. …Ë÷√¿Ò∆∑ ˝¡ø\n";
-    cout << "4. …˙≥…◊ ∏Ò√˚µ•\n";
-    cout << "5. ≤Èø¥◊ ∏Ò√˚µ•\n";
-    cout << "6. œﬂœ¬¡Ï»°\n";
-    cout << "7. …Í«Î” ºƒ\n";
-    cout << "8. Ω…ƒ…” ∑—\n";
-    cout << "9. ∫Ú≤πµ›≤π\n";
-    cout << "10. ≤Èø¥À˘”–√˚µ•\n";
-    cout << "11. ≤È—Ø∏ˆ»À◊¥Ã¨\n";
-    cout << "12. –ﬁ∏ƒ◊¥Ã¨\n";
-    cout << "13. ±£¥Ê ˝æ›\n";
-    cout << "14. ∂¡»° ˝æ›\n";
-    cout << "15. ∞¥…Í«ÎÀ≥–Ú≈≈–Ú\n";
-    cout << "0. ÕÀ≥ˆ\n";
+    cout << "ËØ∑ËæìÂÖ•Áî≥ËØ∑ÂêçÂçï" << endl;
+    cout << "Ê†ºÂºèÔºöÁºñÂè∑ ÂßìÂêç" << endl;
+    cout << "ËæìÂÖ•ENDÁªìÊùü" << endl;
+
+    string id, name;
+    while (true)
+    {
+        cin >> id;
+        if (id == "END")
+            break;
+        cin >> name;
+        addApplicant(id, name);
+    }
+    cout << "ÂØºÂÖ•ÊàêÂäü" << endl;
+}
+
+// ÂÆ°Ê†∏ÂêçÂçï
+void menuApproveList()
+{
+    cout << "ÂºÄÂßãÂÆ°Ê†∏" << endl;
+    string id;
+    while (true)
+    {
+        cout << "ËæìÂÖ•ÁºñÂè∑(0ÈÄÄÂá∫)Ôºö";
+        cin >> id;
+        if (id == "0")
+            break;
+
+        int choice;
+        cout << "1ÈÄöËøá 2‰∏çÈÄöËøáÔºö";
+        cin >> choice;
+
+        int ret = approvePerson(id, choice == 1);
+        if (ret == -1)
+            cout << "Êú™ÊâæÂà∞" << endl;
+        else if (choice == 1)
+            cout << "ÂÆ°Ê†∏ÈÄöËøá" << endl;
+        else
+            cout << "ÂÆ°Ê†∏Êú™ÈÄöËøá" << endl;
+    }
+}
+
+// ËÆæÁΩÆÁ§ºÂìÅÊï∞Èáè
+void menuSetGiftLimit()
+{
+    int n;
+    cout << "ËØ∑ËæìÂÖ•Á§ºÂìÅÊï∞ÈáèÔºö";
+    cin >> n;
+    setGiftLimitFunc(n);
+    cout << "ËÆæÁΩÆÊàêÂäü" << endl;
+}
+
+// ÁîüÊàêËµÑÊ†ºÂêçÂçï
+void menuGenerateQualifiedList()
+{
+    generateQualifiedList();
+    cout << "ÊúÄÁªàËµÑÊ†ºÂêçÂçïÁîüÊàêÊàêÂäü" << endl;
+}
+
+// Êü•ÁúãËµÑÊ†ºÂêçÂçï
+void menuShowQualifiedList()
+{
+    cout << endl;
+    cout << "=====ËµÑÊ†ºÂêçÂçï=====" << endl;
+    for (auto& p : persons)
+    {
+        if (p.qualified)
+            cout << p.id << " " << p.name << endl;
+    }
+}
+
+// Á∫ø‰∏ãÈ¢ÜÂèñ
+void menuReceiveGift()
+{
+    string id;
+    cout << "ËæìÂÖ•È¢ÜÂèñ‰∫∫ÁºñÂè∑Ôºö";
+    cin >> id;
+
+    int ret = receiveGift(id);
+    switch (ret)
+    {
+    case -1: cout << "Êú™ÊâæÂà∞" << endl; break;
+    case -2: cout << "Ê≤°ÊúâÈ¢ÜÂèñËµÑÊ†º" << endl; break;
+    case -3: cout << "Â∑≤ÁªèÈ¢ÜÂèñËøá" << endl; break;
+    case 1:  cout << "ÈÇÆÂØÑÁî≥ËØ∑Â∑≤Ëá™Âä®ÂèñÊ∂à" << endl; cout << "È¢ÜÂèñÊàêÂäü" << endl; break;
+    case 0:  cout << "È¢ÜÂèñÊàêÂäü" << endl; break;
+    }
+}
+
+// Áî≥ËØ∑ÈÇÆÂØÑ
+void menuApplyMail()
+{
+    string id;
+    cout << "ËæìÂÖ•ÁºñÂè∑Ôºö";
+    cin >> id;
+
+    int ret = applyMail(id);
+    switch (ret)
+    {
+    case -1: cout << "Êú™ÊâæÂà∞" << endl; break;
+    case -2: cout << "ÂÆ°Ê†∏Êú™ÈÄöËøá" << endl; break;
+    case -3: cout << "Â∑≤ÁªèÁ∫ø‰∏ãÈ¢ÜÂèñ" << endl; break;
+    case -4: cout << "Â∑≤ÁªèÁî≥ËØ∑ËøáÈÇÆÂØÑ" << endl; break;
+    case 0:  cout << "Áî≥ËØ∑ÊàêÂäü" << endl; break;
+    }
+}
+
+// Áº¥Á∫≥ÈÇÆË¥π
+void menuPayMailFee()
+{
+    string id;
+    cout << "ËæìÂÖ•ÁºñÂè∑Ôºö";
+    cin >> id;
+
+    int ret = payMailFee(id);
+    switch (ret)
+    {
+    case -1: cout << "Êú™ÊâæÂà∞" << endl; break;
+    case -2: cout << "Êú™Áî≥ËØ∑ÈÇÆÂØÑ" << endl; break;
+    case 0:  cout << "Áº¥Ë¥πÊàêÂäü" << endl; break;
+    }
+}
+
+// ÂÄôË°•ÈÄíË°•
+void menuPromoteWaiting()
+{
+    int ret = promoteWaiting();
+    if (ret == -1)
+        cout << "Ê≤°ÊúâÂÄôË°•‰∫∫Âëò" << endl;
+    else
+        cout << "ÈÄíË°•ÊàêÂäüÔºö" << persons[ret].name << endl;
+}
+
+// Êü•ÁúãÂêÑÁßçÂêçÂçï
+void menuShowAllLists()
+{
+    cout << endl;
+    cout << "======ÂÆ°Ê†∏ÈÄöËøáÂêçÂçï======" << endl;
+    for (auto& p : persons)
+        if (p.approved) cout << p.id << " " << p.name << endl;
+
+    cout << endl << "======ËµÑÊ†ºÂêçÂçï======" << endl;
+    for (auto& p : persons)
+        if (p.qualified) cout << p.id << " " << p.name << endl;
+
+    cout << endl << "======ÂÄôË°•ÂêçÂçï======" << endl;
+    for (auto& p : persons)
+        if (p.waiting) cout << p.id << " " << p.name << endl;
+
+    cout << endl << "======Á∫ø‰∏ãÈ¢ÜÂèñÂêçÂçï======" << endl;
+    for (auto& p : persons)
+        if (p.received) cout << p.id << " " << p.name << endl;
+
+    cout << endl << "======ÈÇÆÂØÑÁî≥ËØ∑ÂêçÂçï======" << endl;
+    for (auto& p : persons)
+        if (p.mailApplied) cout << p.id << " " << p.name << endl;
+
+    cout << endl << "======Â∑≤Áº¥Ë¥πÂêçÂçï======" << endl;
+    for (auto& p : persons)
+        if (p.mailPaid) cout << p.id << " " << p.name << endl;
+}
+
+// Êü•ËØ¢‰∏™‰∫∫Áä∂ÊÄÅ
+void menuQueryPerson()
+{
+    string id;
+    cout << "ËæìÂÖ•ÁºñÂè∑Ôºö";
+    cin >> id;
+
+    string info = getPersonInfo(id);
+    if (info == "")
+        cout << "Êú™ÊâæÂà∞" << endl;
+    else
+        cout << info;
+}
+
+// ‰øÆÊîπ‰∫∫ÂëòÁä∂ÊÄÅ
+void menuModifyStatus()
+{
+    string id;
+    cout << "ËæìÂÖ•ÁºñÂè∑Ôºö";
+    cin >> id;
+
+    cout << "1 ‰øÆÊîπÂÆ°Ê†∏" << endl;
+    cout << "2 ‰øÆÊîπËµÑÊ†º" << endl;
+    cout << "3 ‰øÆÊîπÈ¢ÜÂèñ" << endl;
+    cout << "4 ‰øÆÊîπÈÇÆÂØÑ" << endl;
+    cout << "5 ‰øÆÊîπÁº¥Ë¥π" << endl;
+
+    int choice;
+    cin >> choice;
+
+    int value;
+    cout << "ËæìÂÖ•0Êàñ1Ôºö";
+    cin >> value;
+
+    int ret = modifyPersonStatus(id, choice, value == 1);
+    if (ret == -1)
+        cout << "Êú™ÊâæÂà∞" << endl;
+    else
+        cout << "‰øÆÊîπÊàêÂäü" << endl;
+}
+
+// ‰øùÂ≠òÂà∞Êñá‰ª∂
+void menuSaveToFile()
+{
+    if (saveToFile())
+        cout << "‰øùÂ≠òÊàêÂäü" << endl;
+    else
+        cout << "‰øùÂ≠òÂ§±Ë¥•" << endl;
+}
+
+// ‰ªéÊñá‰ª∂Âä†ËΩΩ
+void menuLoadFromFile()
+{
+    if (loadFromFile())
+        cout << "Âä†ËΩΩÊàêÂäü" << endl;
+    else
+        cout << "Ê≤°ÊúâÂéÜÂè≤Êï∞ÊçÆÊñá‰ª∂" << endl;
+}
+
+// ÊåâÁî≥ËØ∑È°∫Â∫èÊéíÂ∫è
+void menuSortByApplyOrder()
+{
+    sortByApplyOrder();
+    cout << "ÊéíÂ∫èÂÆåÊàêÔºàÊåâÁî≥ËØ∑È°∫Â∫èÔºâ" << endl;
+}
+
+// ‰∏ªËèúÂçï
+void showMenu()
+{
+    cout << "\n========== Á§ºÂìÅÁÆ°ÁêÜÁ≥ªÁªü ==========\n";
+    cout << "1. ÂØºÂÖ•Áî≥ËØ∑ÂêçÂçï\n";
+    cout << "2. ÂÆ°Ê†∏ÂêçÂçï\n";
+    cout << "3. ËÆæÁΩÆÁ§ºÂìÅÊï∞Èáè\n";
+    cout << "4. ÁîüÊàêËµÑÊ†ºÂêçÂçï\n";
+    cout << "5. Êü•ÁúãËµÑÊ†ºÂêçÂçï\n";
+    cout << "6. Á∫ø‰∏ãÈ¢ÜÂèñ\n";
+    cout << "7. Áî≥ËØ∑ÈÇÆÂØÑ\n";
+    cout << "8. Áº¥Á∫≥ÈÇÆË¥π\n";
+    cout << "9. ÂÄôË°•ÈÄíË°•\n";
+    cout << "10. Êü•ÁúãÊâÄÊúâÂêçÂçï\n";
+    cout << "11. Êü•ËØ¢‰∏™‰∫∫Áä∂ÊÄÅ\n";
+    cout << "12. ‰øÆÊîπÁä∂ÊÄÅ\n";
+    cout << "13. ‰øùÂ≠òÊï∞ÊçÆ\n";
+    cout << "14. ËØªÂèñÊï∞ÊçÆ\n";
+    cout << "15. ÊåâÁî≥ËØ∑È°∫Â∫èÊéíÂ∫è\n";
+    cout << "0. ÈÄÄÂá∫\n";
     cout << "==================================\n";
 }
 
 int main()
 {
-    int choice;
-    loadFromFile();
+    menuLoadFromFile();
 
+    int choice;
     while (true)
     {
-        menu();
-        cout << "«Î ‰»Î—°‘Ò£∫";
+        showMenu();
+        cout << "ËØ∑ËæìÂÖ•ÈÄâÊã©Ôºö";
         cin >> choice;
 
         switch (choice)
         {
-        case 1: importApplicants(); break;
-        case 2: approveList(); break;
-        case 3: setGiftLimit(); break;
-        case 4: generateQualifiedList(); break;
-        case 5: showQualifiedList(); break;
-        case 6: receiveGift(); break;
-        case 7: applyMail(); break;
-        case 8: payMailFee(); break;
-        case 9: promoteWaiting(); break;
-        case 10: showAllLists(); break;
-        case 11: queryPerson(); break;
-        case 12: modifyStatus(); break;
-        case 13: saveToFile(); break;
-        case 14: loadFromFile(); break;
-        case 15: sortByApplyOrder(); break;
+        case 1: menuImportApplicants(); break;
+        case 2: menuApproveList(); break;
+        case 3: menuSetGiftLimit(); break;
+        case 4: menuGenerateQualifiedList(); break;
+        case 5: menuShowQualifiedList(); break;
+        case 6: menuReceiveGift(); break;
+        case 7: menuApplyMail(); break;
+        case 8: menuPayMailFee(); break;
+        case 9: menuPromoteWaiting(); break;
+        case 10: menuShowAllLists(); break;
+        case 11: menuQueryPerson(); break;
+        case 12: menuModifyStatus(); break;
+        case 13: menuSaveToFile(); break;
+        case 14: menuLoadFromFile(); break;
+        case 15: menuSortByApplyOrder(); break;
         case 0:
-            saveToFile();
-            cout << "“—ÕÀ≥ˆœµÕ≥" << endl;
+            menuSaveToFile();
+            cout << "Â∑≤ÈÄÄÂá∫Á≥ªÁªü" << endl;
             return 0;
         default:
-            cout << "Œﬁ–ß—°‘Ò" << endl;
+            cout << "Êó†ÊïàÈÄâÊã©" << endl;
         }
     }
     return 0;
