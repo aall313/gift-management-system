@@ -1,0 +1,20 @@
+﻿# VS缓存、编译文件夹
+.vs/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+
+# 编译生成垃圾文件
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.log
+*.tlog
+*.idb
+*.suo
+*.db
+*.db-shm
+*.db-wal
+*.opendb
